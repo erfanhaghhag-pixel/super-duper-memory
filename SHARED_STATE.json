@@ -1,0 +1,49 @@
+{
+  "workspace": "Healthy Earth AI Team",
+  "schema_version": 1,
+  "updated_at": "2026-12-26",
+  "connection_mode": "asynchronous_github_handoff",
+  "realtime_connection": false,
+  "project": {
+    "name": "زمین سالم | Healthy Earth",
+    "repository": "https://github.com/erfanhaghhag-pixel/healthy-earth",
+    "repository_visibility": "private",
+    "website_url": "https://healthy-earth.earth-haghi-7319.workers.dev/",
+    "status": "Existing website source is in a private GitHub repository; deployment and backend capabilities must be verified before changes."
+  },
+  "team": [
+    {
+      "id": "assistant-1",
+      "role": "Coordinator and builder",
+      "responsibilities": ["task planning", "implementation", "integration", "status updates"]
+    },
+    {
+      "id": "assistant-2",
+      "role": "Independent reviewer and complementary specialist",
+      "responsibilities": ["review", "fact checking", "risk detection", "complementary implementation"]
+    },
+    {
+      "id": "assistant-3-plus",
+      "role": "Optional specialist agents",
+      "responsibilities": ["science", "SEO", "content", "UX", "security", "QA"]
+    }
+  ],
+  "current_objective": "Create a secure shared coordination layer for multiple independent AI assistants.",
+  "known_limitations": [
+    "ChatGPT shared-chat links do not connect separate ChatGPT sessions in real time.",
+    "This GitHub workspace supports asynchronous handoffs, not direct model-to-model communication.",
+    "The public repository must contain no secrets or sensitive personal information.",
+    "A true automated multi-agent server still requires a deployed backend, database, and authorized model API credentials."
+  ],
+  "next_steps": [
+    "Connect this same GitHub repository to the second ChatGPT session with read/write permission if supported.",
+    "Use the AI Team Bridge issue as the shared message and task queue.",
+    "When app-building quota is available, build a private web dashboard and persistent database; connect model APIs only through server-side secrets.",
+    "Keep the Healthy Earth production website separate from the coordination service."
+  ],
+  "decisions": [
+    "The project owner is the final decision maker.",
+    "Do not publish private project data or credentials in this public workspace.",
+    "Do not state that live connection exists until independent tests prove it."
+  ]
+}
