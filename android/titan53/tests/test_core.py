@@ -31,10 +31,10 @@ class CoreTests(unittest.TestCase):
         mod.DB = self.old_db
         self.tmp.cleanup()
 
-    def request(self, method, path, body=None, token=None):
+    def request(self, method, path, body=None, token=None, raw_body=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
         headers = {}
-        payload = None
+        payload = raw_body
         if body is not None:
             payload = json.dumps(body)
             headers["Content-Type"] = "application/json"
@@ -47,9 +47,10 @@ class CoreTests(unittest.TestCase):
         conn.close()
         return status, data
 
-    def test_event_persists(self):
+    def test_event_persists_and_can_be_read(self):
         mod.record("test", "hello")
         self.assertEqual(mod.recent_events()[0][2], "hello")
+        self.assertEqual(mod.event_count(), 1)
 
     def test_event_count_is_exact(self):
         for i in range(101):
@@ -60,6 +61,19 @@ class CoreTests(unittest.TestCase):
         status, data = self.request("GET", "/health")
         self.assertEqual(status, 200)
         self.assertTrue(data["ok"])
+        self.assertEqual(data["device_scope"], "localhost-only")
+
+    def test_status_endpoint_returns_exact_count(self):
+        mod.record("test", "one")
+        mod.record("test", "two")
+        status, data = self.request("GET", "/status")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["events"], 2)
+
+    def test_unknown_route_returns_404(self):
+        status, data = self.request("GET", "/missing")
+        self.assertEqual(status, 404)
+        self.assertEqual(data["error"], "not_found")
 
     def test_event_requires_owner_token(self):
         status, data = self.request("POST", "/event", {"kind": "x", "detail": "y"})
@@ -72,12 +86,44 @@ class CoreTests(unittest.TestCase):
         )
         self.assertEqual(status, 201)
         self.assertEqual(mod.event_count(), 1)
+        self.assertEqual(mod.recent_events()[0][2], "saved")
 
     def test_invalid_payload_is_rejected(self):
         status, data = self.request(
             "POST", "/event", {"kind": "", "detail": "x"}, self.token
         )
         self.assertEqual(status, 400)
+        self.assertEqual(mod.event_count(), 0)
+
+    def test_non_object_json_is_rejected(self):
+        status, data = self.request(
+            "POST", "/event", token=self.token, raw_body='["not","object"]'
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(mod.event_count(), 0)
+
+    def test_invalid_json_is_rejected(self):
+        status, data = self.request(
+            "POST", "/event", token=self.token, raw_body="{"
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(mod.event_count(), 0)
+
+    def test_large_body_is_rejected(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+        payload = b"x" * (mod.MAX_BODY_BYTES + 1)
+        conn.request(
+            "POST", "/event", body=payload,
+            headers={
+                "Authorization": "Bearer " + self.token,
+                "Content-Length": str(len(payload)),
+            },
+        )
+        response = conn.getresponse()
+        data = json.loads(response.read())
+        conn.close()
+        self.assertEqual(response.status, 413)
+        self.assertEqual(data["error"], "body_size_invalid")
         self.assertEqual(mod.event_count(), 0)
 
 
