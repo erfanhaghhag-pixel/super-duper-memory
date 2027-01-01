@@ -123,6 +123,16 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(mod.event_count(), 0)
 
+    def test_detail_over_limit_is_rejected(self):
+        status, data = self.request(
+            "POST",
+            "/event",
+            {"kind": "note", "detail": "x" * 1001},
+            self.token,
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(mod.event_count(), 0)
+
     def test_large_body_is_rejected(self):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
         payload = b"x" * (mod.MAX_BODY_BYTES + 1)
