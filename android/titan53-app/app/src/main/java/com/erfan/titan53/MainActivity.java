@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
         root.addView(heading);
 
         TextView owner = new TextView(this);
-        owner.setText("مالک پروژه: Erfan Haghi\nاحراز مالکیت فقط با کلید محلی انجام می‌شود.");
+        owner.setText("مالک پروژه: Erfan Haghi\nفعلاً احراز دسترسی با کلید محرمانهٔ محلی انجام می‌شود؛ این نسخه هنوز هویت شخص را با اثر انگشت یا چهره تشخیص نمی‌دهد.");
         owner.setTextSize(15);
         root.addView(owner);
 
