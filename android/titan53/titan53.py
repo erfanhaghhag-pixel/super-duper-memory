@@ -279,7 +279,9 @@ class Handler(BaseHTTPRequestHandler):
         token = getattr(self.server, "owner_token", "")
         supplied = self.headers.get("Authorization", "")
         expected = "Bearer " + token
-        return bool(token) and hmac.compare_digest(supplied, expected)
+        return bool(token) and hmac.compare_digest(
+            supplied.encode("utf-8"), expected.encode("utf-8")
+        )
 
     def read_json(self, required=True):
         raw_length = self.headers.get("Content-Length")
