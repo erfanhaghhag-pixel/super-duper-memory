@@ -1,0 +1,7 @@
+# TITAN 53 local runtime data: never commit owner secrets or user data
+.owner_token
+titan53.sqlite3
+titan53.sqlite3-shm
+titan53.sqlite3-wal
+__pycache__/
+*.py[cod]
