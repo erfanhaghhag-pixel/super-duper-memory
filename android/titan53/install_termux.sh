@@ -10,7 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 pkg update -y
-pkg install -y python
+pkg install -y python curl
 
 echo "اجرای آزمون‌های TITAN 53..."
 python -m unittest discover -s tests -v
