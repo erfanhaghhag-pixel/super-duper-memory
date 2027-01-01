@@ -11,6 +11,7 @@ import os
 import secrets
 import sqlite3
 import threading
+from contextlib import contextmanager
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "titan53.sqlite3"
@@ -36,21 +37,30 @@ def owner_token():
     return token
 
 
-def connect():
+@contextmanager
+def database():
+    """Open, initialize, commit/rollback, and always close one connection."""
     db = sqlite3.connect(DB, timeout=10)
-    db.execute(
-        """CREATE TABLE IF NOT EXISTS events (
-            id INTEGER PRIMARY KEY,
-            kind TEXT NOT NULL,
-            detail TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )"""
-    )
-    return db
+    try:
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS events (
+                id INTEGER PRIMARY KEY,
+                kind TEXT NOT NULL,
+                detail TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )"""
+        )
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 def record(kind, detail):
-    with LOCK, connect() as db:
+    with LOCK, database() as db:
         db.execute(
             "INSERT INTO events(kind, detail) VALUES (?, ?)",
             (kind, detail),
