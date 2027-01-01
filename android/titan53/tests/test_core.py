@@ -47,6 +47,20 @@ class CoreTests(unittest.TestCase):
         conn.close()
         return status, data
 
+    def test_owner_token_is_created_and_persisted(self):
+        old_token_file = mod.TOKEN_FILE
+        try:
+            mod.TOKEN_FILE = Path(self.tmp.name) / ".owner_token"
+            first = mod.owner_token()
+            second = mod.owner_token()
+            self.assertTrue(first)
+            self.assertEqual(first, second)
+            self.assertEqual(mod.TOKEN_FILE.read_text(encoding="utf-8").strip(), first)
+            if hasattr(mod.TOKEN_FILE.stat(), "st_mode"):
+                self.assertEqual(mod.TOKEN_FILE.stat().st_mode & 0o777, 0o600)
+        finally:
+            mod.TOKEN_FILE = old_token_file
+
     def test_event_persists_and_can_be_read(self):
         mod.record("test", "hello")
         self.assertEqual(mod.recent_events()[0][2], "hello")
