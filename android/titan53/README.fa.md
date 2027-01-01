@@ -9,7 +9,7 @@
 
 ```sh
 pkg update -y
-pkg install -y python git
+pkg install -y python git curl
 git clone --branch titan53-hardening-2027-01 --single-branch https://github.com/erfanhaghhag-pixel/super-duper-memory.git
 cd super-duper-memory/android/titan53
 bash install_termux.sh
