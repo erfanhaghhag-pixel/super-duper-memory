@@ -30,6 +30,10 @@ def owner_token():
     if TOKEN_FILE.exists():
         token = TOKEN_FILE.read_text(encoding="utf-8").strip()
         if token:
+            try:
+                TOKEN_FILE.chmod(0o600)
+            except OSError:
+                pass
             return token
 
     token = secrets.token_urlsafe(32)
