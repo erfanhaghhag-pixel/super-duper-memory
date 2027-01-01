@@ -112,6 +112,13 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertEqual(data["error"], "not_found")
 
+    def test_non_ascii_owner_token_is_rejected_cleanly(self):
+        status, data = self.request(
+            "POST", "/event", {"kind": "x", "detail": "y"}, token="wrong-ñ"
+        )
+        self.assertEqual(status, 401)
+        self.assertEqual(data["error"], "owner_auth_required")
+
     def test_event_requires_owner_token(self):
         status, data = self.request("POST", "/event", {"kind": "x", "detail": "y"})
         self.assertEqual(status, 401)
